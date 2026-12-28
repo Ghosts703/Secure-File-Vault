@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
     action   TEXT NOT NULL,
     result   TEXT NOT NULL,
     mac      TEXT NOT NULL,                       -- links to the previous row
-    actor_id INTEGER                              -- stays the same if a username changes
+    actor_id INTEGER,                             -- stays the same if a username changes
+    device   TEXT                                 -- for example: Chrome on Android phone
 );
 """
 
@@ -83,10 +84,12 @@ def init_app(app):
     with app.app_context():
         con = connect()
         con.executescript(SCHEMA)
-        # Databases made by the first version do not have this column yet.
-        if "actor_id" not in [c["name"] for c in con.execute("PRAGMA table_info(audit_log)")]:
-            con.execute("ALTER TABLE audit_log ADD COLUMN actor_id INTEGER")
-            con.commit()
+        # Databases made by earlier versions do not have these columns yet.
+        existing = [c["name"] for c in con.execute("PRAGMA table_info(audit_log)")]
+        for name, kind in (("actor_id", "INTEGER"), ("device", "TEXT")):
+            if name not in existing:
+                con.execute(f"ALTER TABLE audit_log ADD COLUMN {name} {kind}")
+        con.commit()
         con.close()
 
     @app.teardown_appcontext

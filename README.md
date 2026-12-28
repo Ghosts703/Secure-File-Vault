@@ -13,7 +13,7 @@ A web app that keeps files private. Built with Python and Flask for an Informati
 | Encryption | AES-256-GCM with a new random key for every file |
 | Access control | Only the owner and people they choose can download a file |
 | Tamper check | A changed file is detected and blocked |
-| Audit log | Every important action is recorded, and edits to the log are detected |
+| Audit log | Every important action is recorded with the time and device, and edits to the log are detected |
 | Your account | Edit your username, change your password, make new recovery codes or delete your account and files |
 | Web protection | CSRF tokens, safe SQL queries, escaped output and a strict Content Security Policy |
 

@@ -180,13 +180,20 @@ class VaultTests(unittest.TestCase):
             (old / k).write_bytes((self.data / k).read_bytes())
         import hashlib, hmac, json, sqlite3
         import database
+        schema = re.sub(r"mac      TEXT NOT NULL,[^\n]*\n[^\n]*actor_id[^\n]*\n[^\n]*device[^\n]*\n",
+                        "mac TEXT NOT NULL\n", database.SCHEMA)
         con = sqlite3.connect(old / "vault.db")
-        con.executescript(re.sub(r",\s*-- links to the previous row\n.*actor_id.*\n", "\n", database.SCHEMA))
+        con.executescript(schema)
         self.assertNotIn("actor_id", str(con.execute("PRAGMA table_info(audit_log)").fetchall()))
         key = crypto.derive_key(self.app.config["MASTER_KEY"], "audit-log")
         row = [1, "ali", 1, "Logged in with 2FA", "OK"]
         mac = hmac.new(key, json.dumps(["start"] + row).encode(), hashlib.sha256).hexdigest()
         con.execute("INSERT INTO audit_log (at,actor,owner_id,action,result,mac) VALUES (?,?,?,?,?,?)", row + [mac])
+        # and one row as the second version wrote it
+        con.execute("ALTER TABLE audit_log ADD COLUMN actor_id INTEGER")
+        mac2 = hmac.new(key, json.dumps([mac] + row + [1]).encode(), hashlib.sha256).hexdigest()
+        con.execute("INSERT INTO audit_log (at,actor,owner_id,action,result,mac,actor_id) VALUES (?,?,?,?,?,?,?)",
+                    row + [mac2, 1])
         con.commit(); con.close()
         self.app, self.data = create_app(DATA_DIR=old), old
         a = self.sign_up("sara")
@@ -298,10 +305,22 @@ class VaultTests(unittest.TestCase):
         self.assertIn("Strict-Transport-Security", r.headers)
 
     def test_audit_log_detects_edits(self):
+        from audit import device_name
+        base = "Mozilla/5.0 (%s) AppleWebKit/537.36 (KHTML, like Gecko) %s"
+        for system, browser, name in (
+                ("Windows NT 10.0; Win64; x64", "Chrome/143.0.0.0 Safari/537.36", "Chrome on Windows computer"),
+                ("Windows NT 10.0; Win64; x64", "Chrome/143.0 Safari/537.36 Edg/143.0", "Edge on Windows computer"),
+                ("Linux; Android 10; K", "Chrome/143.0.0.0 Mobile Safari/537.36", "Chrome on Android phone"),
+                ("Linux; Android 10; K", "Chrome/143.0.0.0 Safari/537.36", "Chrome on Android tablet"),
+                ("iPhone; CPU iPhone OS 18_0 like Mac OS X", "Version/18.0 Mobile/15E148 Safari/604.1", "Safari on iPhone"),
+                ("iPhone; CPU iPhone OS 18_0 like Mac OS X", "CriOS/143.0 Mobile/15E148 Safari/604.1", "Chrome on iPhone")):
+            self.assertEqual(device_name(base % (system, browser)), name)
+        self.assertEqual(device_name("<script>"), "Unknown browser on unknown device")
         a = self.sign_up("ali")
         self.upload(a)
         self.assertIn("Log verified", a.get("/audit").get_data(as_text=True))
-        self.sql("UPDATE audit_log SET actor = 'sara' WHERE id = 2")
+        self.sql("UPDATE audit_log SET device = 'Safari on iPhone' WHERE id = 2")
+        self.assertIn("has been altered", a.get("/audit").get_data(as_text=True))
         self.assertIn("has been altered", a.get("/audit").get_data(as_text=True))
 
 
