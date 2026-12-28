@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% block title %}My files{% endblock %}
+{% block body %}
+<div class="bar">
+  <div><h1>My files</h1><p class="hint">Every file is encrypted before it is stored. {{ used|size }} of 50 MB used.</p></div>
+  <form id="drop" method="post" action="{{ url_for('files.upload') }}" enctype="multipart/form-data">{{ csrf() }}
+    <label for="file"><b>Choose a file</b> <span>or drag one here</span></label>
+    <input id="file" type="file" name="file" required>
+    <noscript><button class="btn small">Upload</button></noscript>
+  </form>
+</div>
+<section id="steps" class="card" hidden aria-live="polite">
+  <h2>Protecting <span id="steps-name"></span></h2>
+  <ol><li>Upload the file</li><li>Create a new random key for this file</li><li>Encrypt the file with AES-256</li><li>Save only the encrypted copy</li></ol>
+</section>
+{% if files %}
+<ul class="rows">
+  {% for f in files %}
+  <li class="row">
+    <svg class="doc" viewBox="0 0 34 42" aria-hidden="true"><path d="M2 2h20l10 10v28H2z"/></svg>
+    <div class="name">{{ f.name }}</div>
+    <div class="meta">{{ f.size|size }}</div>
+    <div class="meta who">{{ 'Shared with ' + f.shared_with if f.shared_with else 'Only you' }}</div>
+    <div class="acts">
+      <a class="btn ghost small" href="{{ url_for('files.download', file_id=f.id) }}" data-download="{{ f.name }}">Download</a>
+      <a class="btn ghost small" href="{{ url_for('files.share', file_id=f.id) }}">Share</a>
+      <a class="btn ghost small" href="{{ url_for('files.inspect', file_id=f.id) }}">Inspect</a>
+      <form method="post" action="{{ url_for('files.delete', file_id=f.id) }}" data-confirm="Delete {{ f.name }}? This can't be undone.">{{ csrf() }}<button class="btn ghost small danger">Delete</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><h2>Your vault is empty</h2><p>Add a file up to 10 MB to see it encrypted.</p></div>
+{% endif %}
+{% include 'dialogs.html' %}
+{% endblock %}

@@ -1,0 +1,10 @@
+# Private: database, keys and encrypted files. NEVER upload these.
+data/
+
+# Created automatically on each computer
+.venv/
+__pycache__/
+*.pyc
+
+# Temporary Word and PowerPoint files
+~$*

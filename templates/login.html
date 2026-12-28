@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}Log in{% endblock %}{% block layout %}narrow{% endblock %}
+{% block body %}
+<section class="card {{ 'shake' if error }}">
+  <h1>Log in</h1>
+  <form method="post">{{ csrf() }}
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required {{ 'autofocus' if not username }}>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required {{ 'autofocus' if username }}>
+    {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+    <button class="btn wide">Log in</button>
+  </form>
+  {% if config.ALLOW_REGISTRATION %}<p class="after">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>{% endif %}
+</section>
+{% endblock %}

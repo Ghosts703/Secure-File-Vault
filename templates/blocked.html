@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}File blocked{% endblock %}{% block layout %}medium{% endblock %}
+{% block body %}<section class="card stop"><h1>File blocked</h1><p><b>{{ name }}</b> was changed after it was saved. The app will not open it.</p><p class="msg bad">Integrity check failed: tampering detected</p><a class="btn" href="{{ url_for('files.index') }}">Back to my files</a></section>{% endblock %}

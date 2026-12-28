@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}Create account{% endblock %}{% block layout %}narrow{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>Create your account</h1>
+  <form method="post">{{ csrf() }}
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required {{ 'autofocus' if not error }}>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required data-meter>
+    <div class="meter" hidden><i></i></div>
+    <p class="hint" id="meter-text">Use at least 12 characters. A few random words work well.</p>
+    {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+    <button class="btn wide">Create account</button>
+  </form>
+  <p class="after">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

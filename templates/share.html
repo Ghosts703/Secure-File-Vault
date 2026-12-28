@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}Share{% endblock %}{% block layout %}medium{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('files.index') }}">Back to my files</a>
+<section class="card">
+  <h1>Share {{ f.name }}</h1>
+  <form method="post" class="inline">{{ csrf() }}
+    <div><label for="username">Username of the person</label>
+    <input id="username" name="username" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" required autofocus></div>
+    <button class="btn">Share file</button>
+  </form>
+  {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+  <h2>Who can open it</h2>
+  <ul class="people">
+    <li><span>{{ g.user.username }}</span><span class="hint">Owner</span></li>
+    {% for p in people %}<li><span>{{ p.username }}</span><form method="post" action="{{ url_for('files.unshare', file_id=f.id, user_id=p.id) }}">{{ csrf() }}<button class="btn ghost small danger">Remove access</button></form></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

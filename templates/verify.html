@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}Enter code{% endblock %}{% block layout %}narrow{% endblock %}
+{% block body %}
+<section class="card {{ 'shake' if error }}">
+  <h1>{{ 'Use a recovery code' if recovery else 'Enter your 6-digit code' }}</h1>
+  <p class="hint">{{ 'Type one of the codes you saved when you signed up.' if recovery else 'Open the authenticator app on your phone.' }}</p>
+  <form method="post" action="{{ url_for('auth.verify') }}">{{ csrf() }}
+    <input type="hidden" name="method" value="{{ 'recovery' if recovery else 'app' }}">
+    <label for="code">Code</label>
+    <input id="code" name="code" class="code" {% if not recovery %}inputmode="numeric" maxlength="7"{% else %}maxlength="20" autocapitalize="none"{% endif %} autocomplete="one-time-code" required autofocus>
+    {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+    <button class="btn wide">Continue</button>
+  </form>
+  <p class="after">{% if recovery %}<a href="{{ url_for('auth.verify') }}">Use my phone instead</a>{% else %}<a href="{{ url_for('auth.verify', method='recovery') }}">I don't have my phone</a>{% endif %}</p>
+</section>
+{% endblock %}

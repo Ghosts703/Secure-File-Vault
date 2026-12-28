@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% block title %}Inspect{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('files.index') }}">Back to my files</a>
+<div class="two">
+  <section class="card">
+    <h2 class="good-text">What you see</h2>
+    <p class="fname">{{ f.name }}, {{ f.size|size }}</p>
+    {% if changed %}<p class="msg bad">Integrity check failed. The stored file was changed, so the app will not open it.</p>
+    {% elif preview is not none %}<pre>{{ preview }}</pre>
+    {% else %}<p>Your file opens normally after you download it. Upload a .txt file to see its text here.</p>{% endif %}
+  </section>
+  <section class="card dark">
+    <h2>What is on the server</h2>
+    <p class="fname mono">{{ f.id }}.enc</p>
+    <div class="hex" aria-label="First bytes of the encrypted file">{% for b in hex_bytes %}<span {% if changed and loop.index0 == attacked %}class="hit"{% endif %}>{{ b }}</span>{% endfor %}</div>
+  </section>
+</div>
+<section class="card">
+  <h2>SHA-256 fingerprint</h2>
+  <p class="mono wrap">{{ f.fingerprint }}</p>
+  <p class="msg {{ 'bad' if changed else 'good' }}">{{ 'The stored file no longer matches this fingerprint.' if changed else 'The stored file matches this fingerprint.' }}</p>
+  {% if demo %}
+  <h2>Demo: act as an attacker</h2>
+  <p>This changes one byte of the encrypted file on the server. Then try to download it.</p>
+  <form method="post" action="{{ url_for('files.attack', file_id=f.id) }}">{{ csrf() }}<button class="btn {{ '' if changed else 'danger' }}">{{ 'Undo the change' if changed else 'Change one byte' }}</button>
+  <a class="btn ghost" href="{{ url_for('files.download', file_id=f.id) }}" data-download="{{ f.name }}">Download</a></form>
+  {% endif %}
+</section>
+{% include 'dialogs.html' %}
+{% endblock %}

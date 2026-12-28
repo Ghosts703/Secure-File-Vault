@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Audit log{% endblock %}
+{% block body %}
+<div class="bar"><div><h1>Audit log</h1><p class="hint">Activity on your account and your files, newest first.</p></div>
+<p class="msg {{ 'good' if valid else 'bad' }}">{{ 'Log verified: no entries were changed' if valid else 'Warning: this log has been altered' }}</p></div>
+<table>
+  <thead><tr><th>When</th><th>Who</th><th>What happened</th><th>Result</th></tr></thead>
+  <tbody>{% for r in rows %}<tr class="{{ r.result|lower }}"><td class="mono"><time datetime="{{ r.at|utc }}">{{ r.at|utc }}</time></td><td><b>{{ r.actor }}</b></td><td>{{ r.action }}</td><td><b class="res">{{ r.result }}</b></td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

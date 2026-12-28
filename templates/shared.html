@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Shared with me{% endblock %}
+{% block body %}
+<div class="bar"><div><h1>Shared with me</h1><p class="hint">Files other people chose to share with you.</p></div></div>
+{% if files %}
+<ul class="rows">{% for f in files %}
+  <li class="row"><svg class="doc" viewBox="0 0 34 42" aria-hidden="true"><path d="M2 2h20l10 10v28H2z"/></svg>
+    <div class="name">{{ f.name }}</div><div class="meta">{{ f.size|size }}</div><div class="meta who">From {{ f.owner }}</div>
+    <div class="acts"><a class="btn ghost small" href="{{ url_for('files.download', file_id=f.id) }}" data-download="{{ f.name }}">Download</a></div></li>
+{% endfor %}</ul>
+{% else %}<div class="empty"><h2>Nothing shared with you yet</h2><p>Give someone your username, <b>{{ g.user.username }}</b>, so they can share a file.</p></div>{% endif %}
+{% include 'dialogs.html' %}
+{% endblock %}

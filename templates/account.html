@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% block title %}Account{% endblock %}{% block layout %}medium{% endblock %}
+{% macro problem(name) %}{% if form == name %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}{% endmacro %}
+{% block body %}
+<section class="card">
+  <h1>Your account</h1>
+  <ul class="people"><li><span>Username</span><b>{{ g.user.username }}</b></li><li><span>Two-factor login</span><b class="good-text">On</b></li><li><span>Recovery codes left</span><b>{{ codes_left }}</b></li>
+  <li><span>Sounds</span><button type="button" id="sound" class="btn ghost small">On</button></li></ul>
+</section>
+<section class="card">
+  <h2>Edit username</h2>
+  <form method="post" action="{{ url_for('auth.change_username') }}">{{ csrf() }}
+    <label for="username">New username</label><input id="username" name="username" value="{{ request.form.username if form == 'username' }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
+    <label for="p1">Current password</label><input id="p1" name="password" type="password" autocomplete="current-password" required>
+    <p class="hint">Your files and sharing stay the same. Your authenticator app will still show the old name.</p>
+    {{ problem('username') }}
+    <button class="btn">Save username</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Change password</h2>
+  <form method="post" action="{{ url_for('auth.change_password') }}">{{ csrf() }}
+    <label for="p2">Current password</label><input id="p2" name="password" type="password" autocomplete="current-password" required>
+    <label for="password">New password</label><input id="password" name="new_password" type="password" autocomplete="new-password" minlength="12" required data-meter>
+    <div class="meter" hidden><i></i></div><p class="hint" id="meter-text">Use at least 12 characters.</p>
+    {{ problem('password') }}
+    <button class="btn">Change password</button>
+  </form>
+</section>
+<section class="card">
+  <h2>New recovery codes</h2>
+  <form method="post" action="{{ url_for('auth.replace_recovery_codes') }}">{{ csrf() }}
+    <p class="hint">This replaces your old codes, which will stop working.</p>
+    <label for="p3">Current password</label><input id="p3" name="password" type="password" autocomplete="current-password" required>
+    {{ problem('recovery') }}
+    <button class="btn ghost">Make new codes</button>
+  </form>
+</section>
+<section class="card stop">
+  <h2 class="bad-text">Delete account</h2>
+  <form method="post" action="{{ url_for('auth.delete_account') }}" data-confirm="Delete your account and all your files? This can't be undone.">{{ csrf() }}
+    <p>This permanently deletes your account and every file you own. People you shared files with will lose them too. Past activity stays in the audit log.</p>
+    <label for="p4">Current password</label><input id="p4" name="password" type="password" autocomplete="current-password" required>
+    <label for="code">6-digit code from your phone, or a recovery code</label><input id="code" name="code" autocomplete="one-time-code" autocapitalize="none" maxlength="20" required>
+    {{ problem('delete') }}
+    <button class="btn danger">Delete my account</button>
+  </form>
+</section>
+{% include 'dialogs.html' %}
+{% endblock %}
